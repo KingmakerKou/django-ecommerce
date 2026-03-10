@@ -1,0 +1,45 @@
+{% extends 'store/base.html' %}
+{% block title %}Order #{{ order.id }} – ShopDjango{% endblock %}
+{% block content %}
+<h3 class="fw-bold mb-4">Order #{{ order.id }}</h3>
+<div class="row g-4">
+  <div class="col-md-8">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body">
+        <h5 class="fw-bold">Items</h5>
+        <table class="table">
+          <thead><tr><th>Product</th><th>Qty</th><th>Price</th><th>Subtotal</th></tr></thead>
+          <tbody>
+            {% for item in order.items.all %}
+            <tr>
+              <td>{{ item.product.name }}</td>
+              <td>{{ item.quantity }}</td>
+              <td>₹{{ item.price }}</td>
+              <td>₹{{ item.get_subtotal }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+          <tfoot>
+            <tr><td colspan="3" class="text-end fw-bold">Total</td><td class="fw-bold text-success">₹{{ order.total_price }}</td></tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body">
+        <h5 class="fw-bold">Order Info</h5>
+        <p class="mb-1"><strong>Status:</strong>
+          <span class="badge bg-warning text-dark">{{ order.get_status_display }}</span>
+        </p>
+        <p class="mb-1"><strong>Date:</strong> {{ order.created_at|date:"d M Y, H:i" }}</p>
+        <hr/>
+        <h6 class="fw-bold">Shipping To</h6>
+        <p class="mb-0">{{ order.full_name }}<br>{{ order.address }}<br>{{ order.city }} – {{ order.pincode }}<br>{{ order.phone }}</p>
+      </div>
+    </div>
+  </div>
+</div>
+<a href="{% url 'order_list' %}" class="btn btn-outline-dark mt-3">← Back to Orders</a>
+{% endblock %}

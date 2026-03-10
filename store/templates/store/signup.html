@@ -1,0 +1,23 @@
+{% extends 'store/base.html' %}
+{% block title %}Sign Up – ShopDjango{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-5">
+    <div class="card border-0 shadow-sm p-4">
+      <h4 class="fw-bold mb-4 text-center">Create an Account</h4>
+      <form method="post">
+        {% csrf_token %}
+        {% for field in form %}
+        <div class="mb-3">
+          {{ field.label_tag }}
+          {{ field }}
+          {% if field.errors %}<div class="text-danger small">{{ field.errors|join:", " }}</div>{% endif %}
+        </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-warning w-100 btn-lg fw-bold">Create Account</button>
+      </form>
+      <p class="text-center mt-3 mb-0">Already have an account? <a href="{% url 'login' %}">Login</a></p>
+    </div>
+  </div>
+</div>
+{% endblock %}

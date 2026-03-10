@@ -1,0 +1,53 @@
+{% extends 'store/base.html' %}
+{% block title %}Products – ShopDjango{% endblock %}
+
+{% block content %}
+<div class="row">
+  <!-- Sidebar -->
+  <div class="col-md-3 mb-4">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body">
+        <h6 class="fw-bold mb-3">Categories</h6>
+        <a href="{% url 'product_list' %}" class="d-block text-decoration-none mb-1 {% if not selected_category %}fw-bold text-dark{% else %}text-muted{% endif %}">All Products</a>
+        {% for cat in categories %}
+          <a href="{% url 'product_list' %}?category={{ cat.slug }}"
+             class="d-block text-decoration-none mb-1 {% if selected_category.slug == cat.slug %}fw-bold text-dark{% else %}text-muted{% endif %}">
+            {{ cat.name }}
+          </a>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Product Grid -->
+  <div class="col-md-9">
+    <h5 class="fw-bold mb-3">{{ selected_category.name|default:"All Products" }} ({{ products.count }})</h5>
+    <div class="row g-4">
+      {% for product in products %}
+      <div class="col-6 col-lg-4">
+        <div class="card product-card h-100 border-0 shadow-sm">
+          {% if product.image %}
+            <img src="{{ product.image.url }}" class="card-img-top" style="height:180px;object-fit:cover;" alt="{{ product.name }}">
+          {% else %}
+            <div class="bg-light d-flex align-items-center justify-content-center" style="height:180px;">
+              <i class="bi bi-box-seam fs-1 text-secondary"></i>
+            </div>
+          {% endif %}
+          <div class="card-body d-flex flex-column">
+            <h6>{{ product.name }}</h6>
+            <p class="text-muted small flex-grow-1">{{ product.description|truncatewords:12 }}</p>
+            <p class="fw-bold text-success">₹{{ product.price }}</p>
+            <div class="d-flex gap-2">
+              <a href="{% url 'product_detail' product.slug %}" class="btn btn-outline-dark btn-sm flex-fill">Details</a>
+              <a href="{% url 'add_to_cart' product.id %}" class="btn btn-dark btn-sm flex-fill">+ Cart</a>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% empty %}
+      <p class="text-muted">No products in this category.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

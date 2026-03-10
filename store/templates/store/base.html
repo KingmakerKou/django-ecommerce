@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}ShopDjango{% endblock %}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet"/>
+  <style>
+    body { background: #f8f9fa; }
+    .navbar-brand { font-weight: 700; font-size: 1.5rem; }
+    .product-card { transition: transform 0.2s; }
+    .product-card:hover { transform: translateY(-4px); box-shadow: 0 8px 20px rgba(0,0,0,0.12); }
+    .cart-badge { font-size: 0.7rem; }
+    footer { background: #212529; color: #adb5bd; }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
+  <div class="container">
+    <a class="navbar-brand text-warning" href="{% url 'home' %}">🛒 ShopDjango</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navMenu">
+      <ul class="navbar-nav me-auto">
+        <li class="nav-item"><a class="nav-link" href="{% url 'home' %}">Home</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'product_list' %}">Products</a></li>
+      </ul>
+      <ul class="navbar-nav ms-auto align-items-center gap-2">
+        {% if user.is_authenticated %}
+          <li class="nav-item">
+            <a class="nav-link position-relative" href="{% url 'cart' %}">
+              <i class="bi bi-cart3 fs-5"></i>
+              {% with count=user.cart.get_item_count %}
+                {% if count %}<span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-warning text-dark cart-badge">{{ count }}</span>{% endif %}
+              {% endwith %}
+            </a>
+          </li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'order_list' %}">My Orders</a></li>
+          {% if user.is_staff %}
+            <li class="nav-item"><a class="nav-link text-warning" href="/admin/">Admin</a></li>
+          {% endif %}
+          <li class="nav-item"><a class="nav-link" href="{% url 'logout' %}">Logout ({{ user.username }})</a></li>
+        {% else %}
+          <li class="nav-item"><a class="btn btn-outline-light btn-sm" href="{% url 'login' %}">Login</a></li>
+          <li class="nav-item"><a class="btn btn-warning btn-sm" href="{% url 'signup' %}">Sign Up</a></li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- MESSAGES -->
+<div class="container mt-3">
+  {% for msg in messages %}
+    <div class="alert alert-{{ msg.tags }} alert-dismissible fade show" role="alert">
+      {{ msg }} <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+  {% endfor %}
+</div>
+
+<!-- MAIN CONTENT -->
+<main class="container my-4">
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="py-4 mt-5">
+  <div class="container text-center">
+    <p class="mb-0">© 2024 ShopDjango — Built with Django & Python by Koushik Mahesh</p>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

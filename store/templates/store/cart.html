@@ -1,0 +1,72 @@
+{% extends 'store/base.html' %}
+{% block title %}Cart – ShopDjango{% endblock %}
+
+{% block content %}
+<h3 class="fw-bold mb-4">🛒 Your Cart</h3>
+{% if cart.items.all %}
+<div class="row g-4">
+  <div class="col-md-8">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body p-0">
+        <table class="table align-middle mb-0">
+          <thead class="table-dark">
+            <tr>
+              <th>Product</th><th>Price</th><th>Qty</th><th>Subtotal</th><th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in cart.items.all %}
+            <tr>
+              <td>
+                <strong>{{ item.product.name }}</strong><br>
+                <small class="text-muted">{{ item.product.category.name }}</small>
+              </td>
+              <td>₹{{ item.product.price }}</td>
+              <td>
+                <form method="post" action="{% url 'update_cart' item.id %}" class="d-flex align-items-center gap-1">
+                  {% csrf_token %}
+                  <input type="number" name="quantity" value="{{ item.quantity }}" min="1" max="{{ item.product.stock }}" class="form-control form-control-sm" style="width:65px;">
+                  <button class="btn btn-sm btn-outline-secondary">↻</button>
+                </form>
+              </td>
+              <td><strong>₹{{ item.get_subtotal }}</strong></td>
+              <td>
+                <a href="{% url 'remove_from_cart' item.id %}" class="btn btn-sm btn-outline-danger">✕</a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body">
+        <h5 class="fw-bold">Order Summary</h5>
+        <hr/>
+        <div class="d-flex justify-content-between mb-2">
+          <span>Items ({{ cart.get_item_count }})</span>
+          <span>₹{{ cart.get_total }}</span>
+        </div>
+        <div class="d-flex justify-content-between mb-3">
+          <span>Shipping</span><span class="text-success">Free</span>
+        </div>
+        <hr/>
+        <div class="d-flex justify-content-between fw-bold fs-5 mb-3">
+          <span>Total</span><span class="text-success">₹{{ cart.get_total }}</span>
+        </div>
+        <a href="{% url 'checkout' %}" class="btn btn-dark w-100 btn-lg">Proceed to Checkout</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% else %}
+<div class="text-center py-5">
+  <i class="bi bi-cart-x display-1 text-muted"></i>
+  <h4 class="mt-3">Your cart is empty</h4>
+  <a href="{% url 'product_list' %}" class="btn btn-dark mt-2">Shop Now</a>
+</div>
+{% endif %}
+{% endblock %}

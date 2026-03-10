@@ -1,0 +1,44 @@
+{% extends 'store/base.html' %}
+{% block title %}Checkout – ShopDjango{% endblock %}
+
+{% block content %}
+<h3 class="fw-bold mb-4">📦 Checkout</h3>
+<div class="row g-4">
+  <div class="col-md-7">
+    <div class="card border-0 shadow-sm p-4">
+      <h5 class="fw-bold mb-3">Shipping Information</h5>
+      <form method="post">
+        {% csrf_token %}
+        <div class="row g-3">
+          <div class="col-12">{{ form.full_name.label_tag }}{{ form.full_name }}</div>
+          <div class="col-md-6">{{ form.email.label_tag }}{{ form.email }}</div>
+          <div class="col-md-6">{{ form.phone.label_tag }}{{ form.phone }}</div>
+          <div class="col-12">{{ form.address.label_tag }}{{ form.address }}</div>
+          <div class="col-md-8">{{ form.city.label_tag }}{{ form.city }}</div>
+          <div class="col-md-4">{{ form.pincode.label_tag }}{{ form.pincode }}</div>
+        </div>
+        {% if form.errors %}
+          <div class="alert alert-danger mt-3">Please correct the errors above.</div>
+        {% endif %}
+        <button type="submit" class="btn btn-dark btn-lg w-100 mt-4">Place Order</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-md-5">
+    <div class="card border-0 shadow-sm p-4">
+      <h5 class="fw-bold mb-3">Order Summary</h5>
+      {% for item in cart.items.all %}
+      <div class="d-flex justify-content-between mb-2">
+        <span>{{ item.product.name }} × {{ item.quantity }}</span>
+        <span>₹{{ item.get_subtotal }}</span>
+      </div>
+      {% endfor %}
+      <hr/>
+      <div class="d-flex justify-content-between fw-bold fs-5">
+        <span>Total</span><span class="text-success">₹{{ cart.get_total }}</span>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
